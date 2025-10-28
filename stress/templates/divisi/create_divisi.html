@@ -1,0 +1,37 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Create New Divisi{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header text-black">
+                    <h4 class="mb-0">Create New Divisi</h4>
+                </div>
+                <div class="card-body">
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="nama_divisi" class="form-label">Divisi Name</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="nama_divisi" 
+                                   name="nama_divisi" 
+                                   required 
+                                   placeholder="Enter Divisi Name">
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-success">Save Divisi</button>
+                            <a href="{% url 'read_divisi' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

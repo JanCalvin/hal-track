@@ -1,0 +1,96 @@
+{% extends "base/base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="mb-2 f-w-400 text-muted">Grafik Skor Objektif</h6>
+        <canvas id="skorChart" height="120"></canvas>
+      </div>
+    </div>
+     <div class="card">
+      <div class="card-body">
+           <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle" id="tabel">
+                    <thead class="table-light">
+                        <tr>
+                             <th class="text-center">No</th>
+                             <th class="text-center">Tanggal Assessment</th>
+                            <th class="text-center">Nama Pegawai</th>
+                            <th class="text-center">Posisi</th>
+                            <th class="text-center">Divisi</th>
+                            <th class="text-center">Stress Index</th>
+                            <th class="text-center">Status Objektif</th>
+                        </tr>
+                    </thead>    
+
+                    <tbody>
+                        {% for item in objektifobj %}
+                        {% with skor=item.skor %}
+                        <tr>
+                            <td class="text-center">{{forloop.counter}}</td>
+                            <td class="text-center">{{item.tanggal_assesment}}</td>
+                            <td class="text-center">{{item.nama_pegawai.nama_pegawai}}</td>
+                            <td class="text-center">{{item.nama_pegawai.posisi}}</td>
+                            <td class="text-center">{{item.nama_pegawai.divisi}}</td>
+                            <td class="text-center">{{item.index}}</td>
+                           <td class="text-center">
+                                {% if index <= 50 %}
+                                    Low
+                                {% elif index > 50 %}
+                                    {% if index <= 50 %}
+                                    Normal
+                                    {% endif %}
+                                    
+                                {% elif index > 150 %}
+                                    {% if index <= 300 %}
+                                    Moderate
+                                    {% endif %}
+
+                                {% elif index > 300 %}
+                                    {% if index <= 500 %}
+                                    High
+                                    {% endif %}
+                                {% else %}
+                                    Very High
+                                {% endif %}
+                            </td>
+
+                        </tr>
+                        {% endwith %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon"></script>
+<!-- Data dari Django -->
+
+
+<script>
+var ctx = document.getElementById('skorChart').getContext('2d');
+    var skorChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels:{{ tanggal_assesment|safe }},
+            datasets: [{
+                label: 'Index',
+                data: {{ index|safe }},
+                borderColor: 'rgba(75, 192, 192, 1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock content %}

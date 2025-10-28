@@ -1,0 +1,260 @@
+{% extends "base/base.html" %}
+
+{% block title %}Stress Score Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4">Divisional Stress Score Dashboard</h2>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    {% if all_divisions %}
+        
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card shadow-lg">
+                    <div class="card-header text-white d-flex justify-content-between align-items-center">
+                        
+                        <div class="d-flex align-items-center">
+                            <h4 class="mb-0 me-3" id="main-divisi-title" data-divisi-id="0">
+                                </h4>
+                            
+                            <a href="{% url 'read_stress_objektif' %}" id="view-objektif-data-button" class="btn btn-sm btn-info btn-outline-light me-2" style="white-space: nowrap;">
+                                <i class="fas fa-chart-line me-1"></i> View Data Objektif
+                            </a>
+                        </div>
+                        
+                        <a href="{% url 'read_stress_subjektif' %}" id="view-subjektif-data-button" class="btn btn-sm btn-info text-white" style="white-space: nowrap;">
+                            <i class="fas fa-chart-bar me-1"></i> View Data Subjektif
+                        </a>
+                        
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <h6 class="text-center text-info">Objective Index Trend (Avg Index)</h6>
+                                <div style="height: 350px;">
+                                    <canvas id="mainObjectiveChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <h6 class="text-center text-danger">Total Subjective Score Trend (Avg Skor)</h6>
+                                <div style="height: 350px;">
+                                    <canvas id="mainSubjectiveChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <h6 class="text-center text-warning">Anxiety Score Trend (Avg Skor Anxiety)</h6>
+                                <div style="height: 350px;">
+                                    <canvas id="mainAnxietyChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <h6 class="text-center text-primary">Depresi Score Trend (Avg Skor Depresi)</h6>
+                                <div style="height: 350px;">
+                                    <canvas id="mainDepresiChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if all_divisions %}
+            <h3 class="mb-3">Divisions (Click to view)</h3>
+            <div class="row">
+                <div class="col-lg-6 col-xl-4 mb-4">
+                    <div class="card shadow-lg h-100 other-divisi-card" 
+                         data-divisi-name="Company_Overall" 
+                         data-divisi-id="0" 
+                         onclick="showMainChart('Company_Overall', 0)"
+                         style="cursor: pointer;">
+                        
+                        <div class="card-header text-white bg-primary">
+                            <h5 class="mb-0">Overall Company Average</h5>
+                        </div>
+                        <div class="card-body">
+                             <div class="text-center py-4">
+                                 <p class="mb-1 text-muted">Click to view</p>
+                                 <i class="fas fa-chart-line fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% for divisi in all_divisions %}
+                    <div class="col-lg-6 col-xl-4 mb-4">
+                        <div class="card shadow-sm h-100 other-divisi-card" 
+                             data-divisi-name="{{ divisi.nama_divisi }}" 
+                             data-divisi-id="{{ divisi.id_divisi }}" 
+                             onclick="showMainChart('{{ divisi.nama_divisi }}', {{ divisi.id_divisi }})"
+                             style="cursor: pointer;">
+                            
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">{{ divisi.nama_divisi|capfirst }}</h5>
+                            </div>
+                           <div class="card-body">
+                                <div class="text-center py-4">
+                                    <p class="mb-1 text-muted">Click to view trend in the main section.</p>
+                                    <i class="fas fa-chart-line text-primary fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    {% else %}
+        <div class="alert alert-warning" role="alert">
+            No divisions found to display the dashboard.
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    let dashboardData = {};
+    let mainObjectiveChart = null;
+    let mainSubjectiveChart = null;
+    let mainAnxietyChart = null; 
+    let mainDepresiChart = null;     
+    const objektifDataUrlPattern = "{% url 'read_stress_objektif' %}?divisi=0"; 
+    const subjektifDataUrlPattern = "{% url 'read_stress_subjektif' %}?divisi=0"; 
+
+    function updateChart(chartInstance, elementId, data, title, color, yLabel = 'Avg Score') {
+        const dates = data.map(d => d.date);
+        const scores = data.map(d => d.score);
+        const canvas = document.getElementById(elementId);
+        
+        if (chartInstance) {
+            chartInstance.data.labels = dates;
+            chartInstance.data.datasets[0].data = scores;
+            chartInstance.data.datasets[0].label = title;
+            chartInstance.data.datasets[0].borderColor = color;
+            chartInstance.data.datasets[0].backgroundColor = color + '22';
+            chartInstance.update();
+            return chartInstance;
+        } 
+        
+        return new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: title,
+                    data: scores,
+                    borderColor: color,
+                    backgroundColor: color + '22',
+                    tension: 0.3,
+                    fill: false,
+                    pointRadius: 3,
+                    pointHoverRadius: 5,
+                    pointBackgroundColor: 'white', 
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: yLabel }
+                    },
+                    x: {
+                        title: { display: true, text: 'Assessment Date' },
+                        ticks: { autoSkip: true, maxTicksLimit: 7 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { mode: 'index', intersect: false }
+                }
+            }
+        });
+    }
+
+
+    window.showMainChart = function(dataKey, divisiId) {
+        const data = dashboardData[dataKey];
+        const isOverall = (dataKey === 'Company_Overall');
+
+        if (!data) {
+            console.error(`Data for ${dataKey} not found.`);
+            return;
+        }
+        
+        const viewObjektifButton = document.getElementById('view-objektif-data-button');
+        const viewSubjektifButton = document.getElementById('view-subjektif-data-button');
+        
+        if (viewObjektifButton) viewObjektifButton.href = objektifDataUrlPattern.replace('divisi=0', `divisi=${divisiId}`);
+        if (viewSubjektifButton) viewSubjektifButton.href = subjektifDataUrlPattern.replace('divisi=0', `divisi=${divisiId}`);
+        
+        const titleText = isOverall 
+            ? 'Overall Company Average Score' 
+            : `Average Score : ${dataKey}`; 
+            
+        document.getElementById('main-divisi-title').textContent = titleText;
+        document.getElementById('main-divisi-title').dataset.divisiId = divisiId; 
+
+        mainObjectiveChart = updateChart(
+            mainObjectiveChart,
+            'mainObjectiveChart',
+            data.objective,
+            dataKey + ' - Objective Index',
+            'rgb(75, 192, 192)',
+            'Avg Index'
+        );
+
+        mainSubjectiveChart = updateChart(
+            mainSubjectiveChart,
+            'mainSubjectiveChart',
+            data.subjective,
+            dataKey + ' - Total Subjective Skor',
+            'rgb(255, 99, 132)',
+            'Avg Total Score'
+        );
+        
+        mainAnxietyChart = updateChart(
+            mainAnxietyChart,
+            'mainAnxietyChart',
+            data.anxiety,
+            dataKey + ' - Average Anxiety Skor',
+            'rgb(255, 159, 64)', 
+            'Avg Anxiety Score'
+        );
+        
+
+        mainDepresiChart = updateChart(
+            mainDepresiChart,
+            'mainDepresiChart',
+            data.depresi,
+            dataKey + ' - Average Depresi Skor',
+            'rgb(54, 162, 235)',
+            'Avg Depresi Score'
+        );
+        
+        document.getElementById('main-divisi-title').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        dashboardData = JSON.parse('{{ dashboard_data_json|safe }}');
+        
+        if (dashboardData['Company_Overall']) {
+            showMainChart('Company_Overall', 0); 
+        }
+    });
+</script>
+
+<style>
+    .card-body canvas {
+        max-height: 100%;
+        width: 100%;
+    }
+    .card-body > div[style*="height: 350px"] {
+        height: 350px !important;
+    }
+</style>
+{% endblock %}

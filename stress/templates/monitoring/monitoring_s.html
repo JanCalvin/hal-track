@@ -1,0 +1,68 @@
+{% extends "base/base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <form class="forms-sample mb-4" method="get" >
+
+                        <div class="row align-items-end">
+                            <div class="col-md-4">
+                            <label for="bulan" class="form-label">Bulan</label>
+                            <input type="month" value="{{ bulan }}" name="bulan" id="bulan" class="form-control" >
+                            </div>
+                            <div class="col-md-4">
+                            <label for="tanggal_akhir" class="form-label">Divisi</label>
+                               <select name="divisi" class="form-control" required>
+                                        <option value="kosong">-</option>
+                                        {% for item in divisiobj %}
+                                        <option value="{{ item.id_divisi }}">{{ item.nama_divisi }}</option>
+                                        {% endfor %}
+                                    </select>
+                            </div>
+                            <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="mdi mdi-check"></i> Submit
+                            </button>
+                        
+                        
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <h5 class="mb-0">Tabel Penilaian Subjektif</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle" id="tabel">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center">No</th>
+                            <th class="text-center">Nama Pegawai</th>
+                            <th class="text-center">Posisi</th>
+                            <th class="text-center">Divisi</th>
+                            <th class="text-center">Detail</th>
+                        </tr>
+                    </thead>    
+
+                    <tbody>
+                        {% for item in subjektifobj %}
+                        {% with skor=item.skor %}
+                        <tr>
+                            <td class="text-center">{{forloop.counter}}</td>
+                            <td class="text-center">{{item.nama_pegawai.nama_pegawai}}</td>
+                            <td class="text-center">{{item.nama_pegawai.posisi}}</td>
+                            <td class="text-center">{{item.nama_pegawai.divisi}}</td>
+                            <td class="text-center">
+                                <a href="{% url 'read_subjektif' item.nama_pegawai.id_pegawai %}"><button class="btn btn-outline-info">Detail</button></a>
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

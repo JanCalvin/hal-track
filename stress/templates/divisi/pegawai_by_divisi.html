@@ -1,0 +1,49 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Staff List - {{ divisi.nama_divisi|capfirst }}{% endblock %}
+
+{% block content %}
+{% for divisi in divisi %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Staff List for: <span class="text-primary">{{ divisi.nama_divisi|capfirst }}</span></h2>
+        
+        <a href="{% url 'read_divisi' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Divisions
+        </a>
+    </div>
+
+    {% if pegawai_list %}
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th scope="col">No</th>
+                    <th scope="col">Employee Name</th>
+                    <th scope="col">Position</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Username</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pegawai in pegawai_list %}
+                <tr>
+                    <th scope="row">{{ forloop.counter }}</th>
+                    <td>{{ pegawai.nama_pegawai|capfirst }}</td>
+                    <td>{{ pegawai.posisi|capfirst }}</td>
+                    <td>{{ pegawai.email }}</td>
+                    <td>{{ pegawai.username }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        No staff members found in the {{ divisi.nama_divisi|capfirst }} division.
+    </div>
+    {% endif %}
+</div>
+{% endfor %}
+{% endblock %}
